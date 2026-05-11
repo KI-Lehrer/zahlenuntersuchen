@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zahlen untersuchen – 5. Klasse</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #eef4fb;
+    --surface: #ffffff;
+    --card: #f5f9ff;
+    --border: #c5d9f0;
+    --blue1: #1a6fc4;
+    --blue2: #2d9cdb;
+    --blue3: #56b8e8;
+    --blue4: #a8d8f0;
+    --accent: #0d5aa7;
+    --green: #27ae7a;
+    --orange: #f07c3a;
+    --pink: #e05599;
+    --purple: #7c5cbf;
+    --white: #1a2a3a;
+    --muted: #5a7a9a;
+    --radius: 18px;
+    --shadow: 0 4px 20px rgba(26,111,196,0.12);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--white);
+    font-family: 'Nunito', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* BG DOTS */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: radial-gradient(circle, #c5d9f0 1px, transparent 1px);
+    background-size: 32px 32px;
+    opacity: 0.6;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 0 24px 80px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* HERO */
+  .hero {
+    text-align: center;
+    padding: 56px 0 40px;
+  }
+  .hero-badge {
+    display: inline-block;
+    background: var(--blue1);
+    color: #ffffff;
+    font-weight: 900;
+    font-size: 13px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    border-radius: 50px;
+    padding: 6px 18px;
+    margin-bottom: 20px;
+  }
+  .hero h1 {
+    font-size: clamp(2.4rem, 6vw, 4rem);
+    font-weight: 900;
+    line-height: 1.1;
+    margin-bottom: 16px;
+    background: linear-gradient(135deg, var(--blue1) 0%, var(--blue2) 50%, var(--blue3) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .hero p {
+    color: var(--muted);
+    font-size: 1.15rem;
+    max-width: 520px;
+    margin: 0 auto;
+    line-height: 1.6;
+  }
+
+  /* NAV PILLS */
+  .nav-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+    margin: 32px 0 48px;
+  }
+  .pill {
+    background: var(--surface);
+    border: 2px solid var(--border);
+    color: var(--muted);
+    border-radius: 50px;
+    padding: 8px 20px;
+    font-weight: 700;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all .2s;
+  }
+  .pill:hover, .pill.active {
+    border-color: var(--blue1);
+    color: var(--blue1);
+    background: rgba(26,111,196,0.08);
+  }
+
+  /* SECTION HEADER */
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 24px;
+  }
+  .section-icon {
+    width: 48px; height: 48px;
+    border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+    flex-shrink: 0;
+  }
+  .section-header h2 {
+    font-size: 1.6rem;
+    font-weight: 900;
+  }
+  .section-header p {
+    color: var(--muted);
+    font-size: 14px;
+    margin-top: 2px;
+  }
+
+  /* CARDS */
+  .card {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px;
+    margin-bottom: 20px;
+    box-shadow: var(--shadow);
+  }
+
+  /* SECTION BLOCKS */
+  .section-block {
+    display: none;
+    animation: fadeUp .4s ease;
+  }
+  .section-block.active { display: block; }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ===================== SECTION 1: TEILBARKEIT ===================== */
+  .rule-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 16px;
+  }
+  .rule-card {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+    cursor: pointer;
+    transition: all .2s;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 2px 10px rgba(26,111,196,0.07);
+  }
+  .rule-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--accent, var(--yellow));
+    border-radius: 3px 3px 0 0;
+  }
+  .rule-card:hover {
+    border-color: var(--accent, var(--yellow));
+    transform: translateY(-3px);
+    box-shadow: 0 12px 28px rgba(0,0,0,0.4);
+  }
+  .rule-number {
+    font-family: 'Space Mono', monospace;
+    font-size: 2.2rem;
+    font-weight: 700;
+    color: var(--accent, var(--yellow));
+    margin-bottom: 8px;
+  }
+  .rule-title { font-weight: 800; font-size: 1rem; margin-bottom: 6px; }
+  .rule-desc { color: var(--muted); font-size: 14px; line-height: 1.5; }
+  .rule-example {
+    margin-top: 12px;
+    font-family: 'Space Mono', monospace;
+    font-size: 13px;
+    background: rgba(255,255,255,0.05);
+    padding: 8px 12px;
+    border-radius: 8px;
+    color: var(--teal);
+  }
+
+  /* CHECKER */
+  .checker-area {
+    margin-top: 32px;
+  }
+  .checker-label { font-weight: 800; font-size: 1.1rem; margin-bottom: 14px; }
+  .checker-row {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .number-input {
+    background: var(--card);
+    border: 2px solid var(--border);
+    color: var(--white);
+    font-family: 'Space Mono', monospace;
+    font-size: 1.4rem;
+    font-weight: 700;
+    padding: 12px 18px;
+    border-radius: 12px;
+    width: 160px;
+    outline: none;
+    transition: border-color .2s;
+  }
+  .number-input:focus { border-color: var(--blue1); }
+  .check-btn {
+    background: var(--blue1);
+    color: #ffffff;
+    border: none;
+    border-radius: 12px;
+    padding: 12px 24px;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 800;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: all .15s;
+  }
+  .check-btn:hover { background: var(--blue2); transform: scale(1.03); }
+  .result-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+    gap: 10px;
+    margin-top: 18px;
+  }
+  .result-chip {
+    border-radius: 10px;
+    padding: 10px;
+    text-align: center;
+    font-weight: 800;
+    font-size: 14px;
+    transition: all .3s;
+  }
+  .result-chip .divisor {
+    font-family: 'Space Mono', monospace;
+    font-size: 1.2rem;
+    display: block;
+    margin-bottom: 4px;
+  }
+  .result-chip.yes { background: rgba(26,111,196,0.1); border: 2px solid var(--blue1); color: var(--blue1); }
+  .result-chip.no  { background: rgba(90,122,154,0.08); border: 2px solid var(--border); color: var(--muted); }
+
+  /* ===================== SECTION 2: FAKTORISIERUNG ===================== */
+  .factor-intro { color: var(--muted); line-height: 1.6; margin-bottom: 24px; }
+  .factor-input-row {
+    display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-bottom: 24px;
+  }
+  .factor-label { font-weight: 800; font-size: 1rem; }
+  .factors-display {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 8px;
+  }
+  .factor-pair {
+    background: rgba(26,111,196,0.08);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 18px;
+    font-family: 'Space Mono', monospace;
+    font-size: 15px;
+    color: var(--blue1);
+    animation: popIn .25s ease;
+  }
+  @keyframes popIn {
+    from { opacity: 0; transform: scale(.8); }
+    to   { opacity: 1; transform: scale(1); }
+  }
+  .factor-pair span { color: var(--muted); }
+
+  /* ===================== SECTION 3: ZAHLENFOLGEN ===================== */
+  .sequence-card {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 24px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow);
+  }
+  .seq-title { font-weight: 800; margin-bottom: 12px; font-size: 1rem; color: var(--blue1); }
+  .seq-numbers {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  .seq-num {
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 16px;
+    font-family: 'Space Mono', monospace;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--white);
+  }
+  .seq-dots { color: var(--muted); font-size: 1.3rem; font-weight: 900; }
+  .seq-input {
+    background: var(--card);
+    border: 2px solid var(--border);
+    color: var(--blue1);
+    font-family: 'Space Mono', monospace;
+    font-size: 1.1rem;
+    font-weight: 700;
+    padding: 10px 14px;
+    border-radius: 10px;
+    width: 90px;
+    outline: none;
+    text-align: center;
+    transition: border-color .2s;
+  }
+  .seq-input:focus { border-color: var(--blue2); }
+  .seq-input.correct { border-color: var(--green); color: var(--green); background: rgba(39,174,122,0.08); }
+  .seq-input.wrong   { border-color: var(--orange); color: var(--orange); background: rgba(240,124,58,0.08); }
+  .seq-check-btn {
+    background: var(--blue1);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 10px 20px;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 800;
+    cursor: pointer;
+    font-size: 14px;
+    transition: all .15s;
+  }
+  .seq-check-btn:hover { background: var(--blue2); }
+  .seq-rule-area {
+    margin-top: 10px;
+    font-size: 14px;
+    color: var(--muted);
+    min-height: 22px;
+    font-style: italic;
+  }
+  .seq-rule-area.revealed { color: var(--green); font-style: normal; font-weight: 700; }
+
+  /* ===================== SECTION 4: WISSENSBOX ===================== */
+  .know-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  @media (max-width: 600px) { .know-grid { grid-template-columns: 1fr; } }
+  .know-card {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+  }
+  .know-card h3 { font-size: 1rem; font-weight: 800; margin-bottom: 10px; }
+  .know-card ul { list-style: none; }
+  .know-card li {
+    font-size: 14px;
+    color: var(--muted);
+    padding: 5px 0;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 8px;
+    line-height: 1.4;
+  }
+  .know-card li:last-child { border-bottom: none; }
+  .dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    flex-shrink: 0;
+    background: var(--accent, var(--yellow));
+  }
+
+  /* PROGRESS BAR */
+  .progress-bar-wrap {
+    background: var(--border);
+    border-radius: 50px;
+    height: 6px;
+    margin-bottom: 32px;
+    overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--blue1), var(--blue3));
+    border-radius: 50px;
+    transition: width .4s ease;
+  }
+  .progress-label {
+    display: flex; justify-content: space-between;
+    font-size: 12px; color: var(--muted);
+    margin-bottom: 8px;
+  }
+
+  /* SCORE */
+  .score-display {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 50px;
+    padding: 8px 18px;
+    font-weight: 800;
+    font-size: 14px;
+    color: var(--blue1);
+    margin-bottom: 24px;
+    box-shadow: var(--shadow);
+  }
+
+  footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 13px;
+    margin-top: 60px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="hero">
+    <div class="hero-badge">5. Klasse · Mathematik</div>
+    <h1>Zahlen<br>untersuchen</h1>
+    <p>Entdecke die geheimen Regeln der Zahlen – Teilbarkeit, Faktoren und Zahlenfolgen auf einen Blick.</p>
+  </div>
+
+  <div class="nav-pills">
+    <div class="pill active" onclick="showSection('teilbarkeit', this)">🔢 Teilbarkeit</div>
+    <div class="pill" onclick="showSection('faktoren', this)">✖️ Faktoren</div>
+    <div class="pill" onclick="showSection('folgen', this)">🔄 Zahlenfolgen</div>
+    <div class="pill" onclick="showSection('wissen', this)">📚 Wissensbox</div>
+  </div>
+
+  <!-- =================== TEILBARKEIT =================== -->
+  <div id="teilbarkeit" class="section-block active">
+    <div class="section-header">
+      <div class="section-icon" style="background:rgba(26,111,196,0.12);">🔢</div>
+      <div>
+        <h2>Teilbarkeitsregeln</h2>
+        <p>Eine Zahl ist teilbar, wenn die Division keinen Rest ergibt.</p>
+      </div>
+    </div>
+
+    <div class="rule-grid">
+      <div class="rule-card" style="--accent: var(--blue1)">
+        <div class="rule-number">÷2</div>
+        <div class="rule-title">Teilbar durch 2</div>
+        <div class="rule-desc">Die letzte Ziffer ist <strong>gerade</strong>: 0, 2, 4, 6 oder 8.</div>
+        <div class="rule-example">356 → letzte Ziffer: 6 ✓<br>283 → letzte Ziffer: 3 ✗</div>
+      </div>
+      <div class="rule-card" style="--accent: var(--blue2)">
+        <div class="rule-number">÷3</div>
+        <div class="rule-title">Teilbar durch 3</div>
+        <div class="rule-desc">Die <strong>Quersumme</strong> (Summe aller Ziffern) ist durch 3 teilbar.</div>
+        <div class="rule-example">621 → 6+2+1 = 9 → 9÷3=3 ✓</div>
+      </div>
+      <div class="rule-card" style="--accent: var(--blue3)">
+        <div class="rule-number">÷4</div>
+        <div class="rule-title">Teilbar durch 4</div>
+        <div class="rule-desc">Die <strong>letzten zwei Ziffern</strong> bilden eine Zahl, die durch 4 teilbar ist.</div>
+        <div class="rule-example">536 → 36÷4=9 ✓<br>254 → 54÷4=13,5 ✗</div>
+      </div>
+      <div class="rule-card" style="--accent: var(--green)">
+        <div class="rule-number">÷5</div>
+        <div class="rule-title">Teilbar durch 5</div>
+        <div class="rule-desc">Die letzte Ziffer ist <strong>0 oder 5</strong>.</div>
+        <div class="rule-example">750 → endet auf 0 ✓<br>255 → endet auf 5 ✓</div>
+      </div>
+      <div class="rule-card" style="--accent: var(--purple)">
+        <div class="rule-number">÷6</div>
+        <div class="rule-title">Teilbar durch 6</div>
+        <div class="rule-desc">Die Zahl ist durch <strong>2 und durch 3</strong> teilbar (gerade + Quersumme).</div>
+        <div class="rule-example">696 → gerade & QS=21 ÷3 ✓</div>
+      </div>
+      <div class="rule-card" style="--accent: var(--blue1)">
+        <div class="rule-number">÷9</div>
+        <div class="rule-title">Teilbar durch 9</div>
+        <div class="rule-desc">Die <strong>Quersumme</strong> ist durch 9 teilbar.</div>
+        <div class="rule-example">1368 → 1+3+6+8=18 → 18÷9=2 ✓</div>
+      </div>
+      <div class="rule-card" style="--accent: var(--blue2)">
+        <div class="rule-number">÷10</div>
+        <div class="rule-title">Teilbar durch 10</div>
+        <div class="rule-desc">Die letzte Ziffer ist eine <strong>0</strong>.</div>
+        <div class="rule-example">300 → endet auf 0 ✓<br>750 → endet auf 0 ✓</div>
+      </div>
+      <div class="rule-card" style="--accent: var(--green)">
+        <div class="rule-number">÷25</div>
+        <div class="rule-title">Teilbar durch 25</div>
+        <div class="rule-desc">Die letzten zwei Ziffern sind <strong>00, 25, 50 oder 75</strong>.</div>
+        <div class="rule-example">750 → endet auf 50 ✓<br>255 → endet auf 55 ✗</div>
+      </div>
+    </div>
+
+    <!-- ZAHLEN-CHECKER -->
+    <div class="checker-area card">
+      <div class="checker-label">🔍 Zahlen-Checker – Gib eine Zahl ein:</div>
+      <div class="checker-row">
+        <input type="number" class="number-input" id="checkInput" placeholder="z.B. 360" value="">
+        <button class="check-btn" onclick="checkDivisibility()">Untersuchen</button>
+      </div>
+      <div class="result-grid" id="resultGrid"></div>
+    </div>
+  </div>
+
+  <!-- =================== FAKTOREN =================== -->
+  <div id="faktoren" class="section-block">
+    <div class="section-header">
+      <div class="section-icon" style="background:rgba(45,156,219,0.12);">✖️</div>
+      <div>
+        <h2>Zahlen in Faktoren zerlegen</h2>
+        <p>Finde alle Möglichkeiten, eine Zahl als Produkt zweier Faktoren zu schreiben.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <p class="factor-intro">Jede Zahl kann man als Produkt von zwei Zahlen schreiben. Zum Beispiel: <span style="font-family:'Space Mono',monospace;color:var(--blue1);">72 = 1·72 = 2·36 = 3·24 = 4·18 = 6·12 = 8·9</span></p>
+      <div class="factor-input-row">
+        <span class="factor-label">Zahl eingeben:</span>
+        <input type="number" class="number-input" id="factorInput" placeholder="z.B. 60" value="" oninput="computeFactors()">
+      </div>
+      <div id="factorResult" class="factors-display"></div>
+    </div>
+
+    <div class="card">
+      <div style="font-weight:800;font-size:1.05rem;margin-bottom:14px;color:var(--blue1)">💡 Merke: Beziehungen zwischen Teilern</div>
+      <div class="know-grid" style="gap:12px">
+        <div style="background:var(--surface);border:1.5px solid var(--border);border-radius:12px;padding:16px;font-size:14px;color:var(--muted);line-height:1.7">
+          Wenn eine Zahl durch <strong style="color:var(--white)">4 teilbar</strong> ist, ist sie auch durch <strong style="color:var(--yellow)">2 teilbar</strong>.
+        </div>
+        <div style="background:var(--surface);border:1.5px solid var(--border);border-radius:12px;padding:16px;font-size:14px;color:var(--muted);line-height:1.7">
+          Wenn eine Zahl durch <strong style="color:var(--white)">8 teilbar</strong> ist, ist sie auch durch <strong style="color:var(--yellow)">4 und 2 teilbar</strong>.
+        </div>
+        <div style="background:var(--surface);border:1.5px solid var(--border);border-radius:12px;padding:16px;font-size:14px;color:var(--muted);line-height:1.7">
+          Wenn eine Zahl durch <strong style="color:var(--white)">6 teilbar</strong> ist, ist sie auch durch <strong style="color:var(--yellow)">2 und 3 teilbar</strong>.
+        </div>
+        <div style="background:var(--surface);border:1.5px solid var(--border);border-radius:12px;padding:16px;font-size:14px;color:var(--muted);line-height:1.7">
+          Wenn eine Zahl durch <strong style="color:var(--white)">1000 teilbar</strong> ist, ist sie auch durch <strong style="color:var(--yellow)">10, 100 und 25 teilbar</strong>.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =================== ZAHLENFOLGEN =================== -->
+  <div id="folgen" class="section-block">
+    <div class="section-header">
+      <div class="section-icon" style="background:rgba(124,92,191,0.12);">🔄</div>
+      <div>
+        <h2>Zahlenfolgen</h2>
+        <p>Erkenne das Muster und ergänze die nächsten Zahlen.</p>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:24px">
+      <p style="color:var(--muted);font-size:14px;line-height:1.7">
+        Eine <strong style="color:var(--white)">Zahlenfolge</strong> wird nach einer bestimmten Regel gebildet.<br>
+        <strong style="color:var(--blue1)">Explizit:</strong> Jede Zahl kann direkt berechnet werden (z.B. Quadratzahlen: 1, 4, 9, 16 …)<br>
+        <strong style="color:var(--blue2)">Rekursiv:</strong> Jede Zahl ergibt sich aus der vorherigen (z.B. immer ·2: 3, 6, 12, 24 …)
+      </p>
+    </div>
+
+    <div id="scoreDisplay" class="score-display">⭐ Punkte: <span id="scoreNum">0</span></div>
+    <div class="progress-label">
+      <span>Fortschritt</span>
+      <span id="progressText">0 / 5 gelöst</span>
+    </div>
+    <div class="progress-bar-wrap">
+      <div class="progress-bar-fill" id="progressFill" style="width:0%"></div>
+    </div>
+
+    <!-- Sequence exercises -->
+    <div id="seqContainer"></div>
+  </div>
+
+  <!-- =================== WISSENSBOX =================== -->
+  <div id="wissen" class="section-block">
+    <div class="section-header">
+      <div class="section-icon" style="background:rgba(39,174,122,0.12);">📚</div>
+      <div>
+        <h2>Wissensbox</h2>
+        <p>Das Wichtigste auf einen Blick.</p>
+      </div>
+    </div>
+
+    <div class="know-grid">
+      <div class="know-card" style="--accent:var(--blue1)">
+        <h3 style="color:var(--blue1)">✅ Teilbarkeitsregeln</h3>
+        <ul>
+          <li><div class="dot"></div>÷2: letzte Ziffer gerade (0,2,4,6,8)</li>
+          <li><div class="dot"></div>÷3: Quersumme durch 3 teilbar</li>
+          <li><div class="dot"></div>÷4: letzte 2 Ziffern durch 4 teilbar</li>
+          <li><div class="dot"></div>÷5: endet auf 0 oder 5</li>
+          <li><div class="dot"></div>÷6: durch 2 UND 3 teilbar</li>
+          <li><div class="dot"></div>÷8: letzte 3 Ziffern durch 8 teilbar</li>
+          <li><div class="dot"></div>÷9: Quersumme durch 9 teilbar</li>
+          <li><div class="dot"></div>÷10: endet auf 0</li>
+          <li><div class="dot"></div>÷25: endet auf 00, 25, 50 oder 75</li>
+        </ul>
+      </div>
+      <div class="know-card" style="--accent:var(--blue2)">
+        <h3 style="color:var(--blue2)">🔗 Zusammenhänge</h3>
+        <ul>
+          <li><div class="dot" style="background:var(--blue2)"></div>Durch 4 teilbar → auch durch 2</li>
+          <li><div class="dot" style="background:var(--blue2)"></div>Durch 8 teilbar → auch durch 4 und 2</li>
+          <li><div class="dot" style="background:var(--blue2)"></div>Durch 6 teilbar → auch durch 2 und 3</li>
+          <li><div class="dot" style="background:var(--blue2)"></div>Durch 9 teilbar → auch durch 3</li>
+          <li><div class="dot" style="background:var(--blue2)"></div>Durch 10 teilbar → auch durch 2 und 5</li>
+          <li><div class="dot" style="background:var(--blue2)"></div>Durch 100 teilbar → auch durch 10</li>
+          <li><div class="dot" style="background:var(--blue2)"></div>Durch 1000 teilbar → auch durch 100 und 10</li>
+        </ul>
+      </div>
+      <div class="know-card" style="--accent:var(--purple)">
+        <h3 style="color:var(--purple)">🔄 Zahlenfolgen</h3>
+        <ul>
+          <li><div class="dot" style="background:var(--purple)"></div>Additive Folge: immer +n oder −n</li>
+          <li><div class="dot" style="background:var(--purple)"></div>Multiplikative Folge: immer ·n oder ÷n</li>
+          <li><div class="dot" style="background:var(--purple)"></div>Quadratzahlen: 1, 4, 9, 16, 25, …</li>
+          <li><div class="dot" style="background:var(--purple)"></div>Explizit: direkt berechenbar</li>
+          <li><div class="dot" style="background:var(--purple)"></div>Rekursiv: aus Vorgänger bestimmt</li>
+        </ul>
+      </div>
+      <div class="know-card" style="--accent:var(--green)">
+        <h3 style="color:var(--green)">💬 Wichtige Begriffe</h3>
+        <ul>
+          <li><div class="dot" style="background:var(--green)"></div><strong style="color:var(--white)">Quersumme</strong>: Summe aller Ziffern</li>
+          <li><div class="dot" style="background:var(--green)"></div><strong style="color:var(--white)">Teiler</strong>: Zahlen, die ohne Rest teilen</li>
+          <li><div class="dot" style="background:var(--green)"></div><strong style="color:var(--white)">Faktor</strong>: Zahl in einer Multiplikation</li>
+          <li><div class="dot" style="background:var(--green)"></div><strong style="color:var(--white)">Produkt</strong>: Resultat der Multiplikation</li>
+          <li><div class="dot" style="background:var(--green)"></div><strong style="color:var(--white)">Rest</strong>: übrig bei Division</li>
+          <li><div class="dot" style="background:var(--green)"></div><strong style="color:var(--white)">teilbar</strong>: Division ohne Rest</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:20px;background:rgba(26,111,196,0.05);border-color:rgba(26,111,196,0.25)">
+      <div style="font-weight:800;color:var(--blue1);margin-bottom:12px">🧩 Denk-Trick: Quersumme</div>
+      <p style="color:var(--muted);font-size:14px;line-height:1.8">
+        Die Quersumme funktioniert, weil bei jeder Stelle (Einer, Zehner, Hunderter, Tausender …) bei der Division durch 9 immer Rest 1 bleibt.<br>
+        Beispiel: <span style="font-family:'Space Mono',monospace;color:var(--blue1)">1368 → 1+3+6+8 = 18 → 18÷9 = 2 → ✓ teilbar!</span>
+      </p>
+    </div>
+  </div>
+
+  <footer>Mathematik 5. Klasse · Zahlen untersuchen · Interaktive Einführung</footer>
+</div>
+
+<script>
+// ============ NAVIGATION ============
+function showSection(id, el) {
+  document.querySelectorAll('.section-block').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  el.classList.add('active');
+}
+
+// ============ DIVISIBILITY CHECKER ============
+function checkDivisibility() {
+  const val = parseInt(document.getElementById('checkInput').value);
+  const grid = document.getElementById('resultGrid');
+  if (isNaN(val) || val <= 0) { grid.innerHTML = '<p style="color:var(--pink);font-size:14px">Bitte eine positive Zahl eingeben.</p>'; return; }
+  const divisors = [2,3,4,5,6,8,9,10,25,50,100,1000];
+  grid.innerHTML = '';
+  divisors.forEach(d => {
+    const ok = val % d === 0;
+    const chip = document.createElement('div');
+    chip.className = 'result-chip ' + (ok ? 'yes' : 'no');
+    chip.innerHTML = `<span class="divisor">÷${d}</span>${ok ? '✓ ja' : '✗ nein'}`;
+    grid.appendChild(chip);
+  });
+}
+document.getElementById('checkInput').addEventListener('keydown', e => { if(e.key==='Enter') checkDivisibility(); });
+
+// ============ FACTOR FINDER ============
+function computeFactors() {
+  const val = parseInt(document.getElementById('factorInput').value);
+  const container = document.getElementById('factorResult');
+  container.innerHTML = '';
+  if (isNaN(val) || val < 2 || val > 10000) return;
+  const pairs = [];
+  for (let i = 1; i <= Math.sqrt(val); i++) {
+    if (val % i === 0) {
+      pairs.push([i, val/i]);
+    }
+  }
+  pairs.forEach(([a,b]) => {
+    const el = document.createElement('div');
+    el.className = 'factor-pair';
+    el.innerHTML = `${a} <span>·</span> ${b}`;
+    container.appendChild(el);
+  });
+  if (pairs.length === 0) container.innerHTML = '<span style="color:var(--muted);font-size:14px">Keine Zerlegung gefunden.</span>';
+}
+
+// ============ SEQUENCES ============
+const sequences = [
+  { nums: [750, 1500, 3000, 6000], next: [12000, 24000], rule: 'Immer ×2 (verdoppeln)' },
+  { nums: [576, 288, 144, 72], next: [36, 18], rule: 'Immer ÷2 (halbieren)' },
+  { nums: [1, 4, 16, 64], next: [256, 1024], rule: 'Immer ×4' },
+  { nums: [3125, 625, 125, 25], next: [5, 1], rule: 'Immer ÷5' },
+  { nums: [21870, 7290, 2430, 810], next: [270, 90], rule: 'Immer ÷3' },
+];
+
+let score = 0;
+let solved = 0;
+
+function buildSequences() {
+  const container = document.getElementById('seqContainer');
+  sequences.forEach((seq, idx) => {
+    const card = document.createElement('div');
+    card.className = 'sequence-card';
+    card.id = 'seq-' + idx;
+
+    let numsHTML = seq.nums.map(n => `<div class="seq-num">${n}</div>`).join('');
+    numsHTML += `<div class="seq-dots">…</div>`;
+    seq.next.forEach((n, ni) => {
+      numsHTML += `<input type="number" class="seq-input" id="si-${idx}-${ni}" placeholder="?" data-correct="${n}" data-idx="${idx}">`;
+    });
+
+    card.innerHTML = `
+      <div class="seq-title">Folge ${idx+1}</div>
+      <div class="seq-numbers">${numsHTML}</div>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+        <button class="seq-check-btn" onclick="checkSeq(${idx})">Überprüfen</button>
+        <button class="seq-check-btn" style="background:var(--card);color:var(--muted);border:1.5px solid var(--border)" onclick="showRule(${idx})">Regel zeigen</button>
+      </div>
+      <div class="seq-rule-area" id="rule-${idx}"></div>
+    `;
+    container.appendChild(card);
+  });
+}
+
+function checkSeq(idx) {
+  const seq = sequences[idx];
+  let allCorrect = true;
+  seq.next.forEach((n, ni) => {
+    const inp = document.getElementById(`si-${idx}-${ni}`);
+    if (!inp) return;
+    const val = parseInt(inp.value);
+    if (val === n) {
+      inp.className = 'seq-input correct';
+    } else {
+      inp.className = 'seq-input wrong';
+      allCorrect = false;
+    }
+  });
+  if (allCorrect) {
+    const ruleEl = document.getElementById('rule-' + idx);
+    if (!ruleEl.classList.contains('revealed')) {
+      ruleEl.classList.add('revealed');
+      ruleEl.textContent = '✓ Richtig! Regel: ' + seq.rule;
+      score += 10;
+      solved++;
+      document.getElementById('scoreNum').textContent = score;
+      document.getElementById('progressText').textContent = `${solved} / ${sequences.length} gelöst`;
+      document.getElementById('progressFill').style.width = (solved / sequences.length * 100) + '%';
+    }
+  }
+}
+
+function showRule(idx) {
+  const ruleEl = document.getElementById('rule-' + idx);
+  ruleEl.classList.add('revealed');
+  ruleEl.textContent = '💡 Regel: ' + sequences[idx].rule;
+  sequences[idx].next.forEach((n, ni) => {
+    const inp = document.getElementById(`si-${idx}-${ni}`);
+    if (inp) { inp.value = n; inp.className = 'seq-input correct'; }
+  });
+}
+
+buildSequences();
+</script>
+</body>
+</html>
